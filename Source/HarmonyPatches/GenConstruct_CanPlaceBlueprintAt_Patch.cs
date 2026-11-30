@@ -50,17 +50,17 @@ namespace VanillaGravshipExpanded
                 Log.Warning("[VGE] GenConstruct.CanPlaceBlueprintAt transpiler failed to find its patch point.");
             }
         }
-        private static bool ShouldSkip(IntVec3 cell, Map map, TerrainDef terrainDef)
-        {
-            if (map.terrainGrid.FoundationAt(cell) == VGEDefOf.VGE_DamagedSubstructure)
-            {
-                return true;
-            }
-            if (terrainDef.HasTag("VGE_Subarmor"))
-            {
-                return true;
-            }
-            return false;
-        }
+		private static bool ShouldSkip(IntVec3 cell, Map map, TerrainDef terrainDef)
+		{
+			if (map.terrainGrid.FoundationAt(cell) == VGEDefOf.VGE_DamagedSubstructure)
+			{
+				return true;
+			}
+			if (terrainDef.HasTag("VGE_Subarmor"))
+			{
+				return map.terrainGrid.FoundationAt(cell) != terrainDef;
+			}
+			return false;
+		}
     }
 }

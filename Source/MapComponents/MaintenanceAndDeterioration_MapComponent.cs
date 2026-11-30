@@ -41,56 +41,56 @@ namespace VanillaGravshipExpanded
             }
         }
 
-        private void ProcessSpaceDeterioration()
-        {
-            var allThings = map.listerThings.AllThings;
+		private void ProcessSpaceDeterioration()
+		{
+			var allThings = map.listerThings.AllThings;
             
-            for (int i = 0; i < allThings.Count; i++)
-            {
-                Thing thing = allThings[i];
+			for (int i = 0; i < allThings.Count; i++)
+			{
+				Thing thing = allThings[i];
                 
-                if (!ShouldDeteriorateInSpace(thing))
-                {
-                    continue;
-                }
+				if (!ShouldDeteriorateInSpace(thing))
+				{
+					continue;
+				}
                 
-                if (IsOnSpaceTerrain(thing))
-                {
-                    // Add returns true if the value was added, or false if it already existed
-                    if (thingsInSpace.Add(thing))
-                    {
-                        timeInSpace[thing] = 0;
-                    }
+				if (IsOnSpaceTerrain(thing))
+				{
+					// Add returns true if the value was added, or false if it already existed
+					if (thingsInSpace.Add(thing))
+					{
+						timeInSpace[thing] = 0;
+					}
                     
-                    timeInSpace[thing] = timeInSpace[thing] + CHECK_INTERVAL;
+					timeInSpace[thing] = timeInSpace[thing] + CHECK_INTERVAL;
                     
-                    ApplySpaceDamage(thing);
-                }
-                else
-                {
-                    // Remove returns true if value existed and was removed, or false if it didn't exist
-                    if (thingsInSpace.Remove(thing))
-                    {
-                        timeInSpace.Remove(thing);
-                    }
-                }
-            }
+					ApplySpaceDamage(thing);
+				}
+				else
+				{
+					// Remove returns true if value existed and was removed, or false if it didn't exist
+					if (thingsInSpace.Remove(thing))
+					{
+						timeInSpace.Remove(thing);
+					}
+				}
+			}
             
-            var toRemove = new List<Thing>();
-            foreach (Thing thing in thingsInSpace)
-            {
-                if (!allThings.Contains(thing))
-                {
-                    toRemove.Add(thing);
-                }
-            }
+			var toRemove = new List<Thing>();
+			foreach (Thing thing in thingsInSpace)
+			{
+				if (!thing.Spawned || thing.Map != map)
+				{
+					toRemove.Add(thing);
+				}
+			}
             
-            foreach (Thing thing in toRemove)
-            {
-                thingsInSpace.Remove(thing);
-                timeInSpace.Remove(thing);
-            }
-        }
+			foreach (Thing thing in toRemove)
+			{
+				thingsInSpace.Remove(thing);
+				timeInSpace.Remove(thing);
+			}
+		}
         
         private bool IsOnSpaceTerrain(Thing thing)
         {

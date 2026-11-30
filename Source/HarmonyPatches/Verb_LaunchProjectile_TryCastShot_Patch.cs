@@ -11,16 +11,16 @@ namespace VanillaGravshipExpanded
     [HarmonyPatch(typeof(Verb_LaunchProjectile), "TryCastShot")]
     public static class Verb_LaunchProjectile_TryCastShot_Patch
     {
-        private static Thing GetManningPawn(Thing manningPawn, Verb_LaunchProjectile verb, ref Thing equipmentSource)
-        {
-            var turret = verb.caster as Building_GravshipTurret;
-            if (turret != null && turret is not Building_EnemyMechTurret)
-            {
-                equipmentSource = turret;
-                return turret.ManningPawn;
-            }
-            return manningPawn;
-        }
+		private static Thing GetManningPawn(Thing manningPawn, Verb_LaunchProjectile verb, ref Thing equipmentSource)
+		{
+			var turret = verb.caster as Building_GravshipTurret;
+			if (turret != null && turret is not Building_EnemyMechTurret)
+			{
+				equipmentSource = turret;
+				return turret.ManningPawn ?? manningPawn;
+			}
+			return manningPawn;
+		}
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {

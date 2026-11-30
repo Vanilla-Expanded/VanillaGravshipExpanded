@@ -32,76 +32,79 @@ public class CompResourceTrader_OxygenPusher : CompResourceTrader
             LongEventHandler.ExecuteWhenFinished(() => LowPowerMode = true);
     }
 
-    public override void CompTickRare()
-    {
-        base.CompTickRare();
+	public override void CompTickRare()
+	{
+		base.CompTickRare();
 
-        // Never work in a non-vacuum biome
-        if (parent.Map?.Biome.inVacuum != true)
-        {
-            LowPowerMode = true;
-            return;
-        }
+		// Never work in a non-vacuum biome
+		if (parent.Map?.Biome.inVacuum != true)
+		{
+			LowPowerMode = true;
+			return;
+		}
 
-        // Make sure the power is on
-        if (Props.requiresPower && PowerTrader.Off)
-            return;
+		// Make sure the power is on
+		if (Props.requiresPower && PowerTrader.Off)
+			return;
 
-        // Don't do anything if no pipe net or turned off
-        if (PipeNet == null || !ResourceOn)
-        {
-            LowPowerMode = true;
-            return;
-        }
-        // Don't do anything if there's not enough oxygen stored
-        var available = PipeNet.TotalProductionThisTick + PipeNet.Stored - PipeNet.TotalConsumptionThisTick;
-        if (available <= 0f)
-        {
-            LowPowerMode = true;
-            return;
-        }
+		// Don't do anything if no pipe net or turned off
+		if (PipeNet == null || !ResourceOn)
+		{
+			LowPowerMode = true;
+			return;
+		}
+		// Don't do anything if there's not enough oxygen stored
+		var available = PipeNet.TotalProductionThisTick + PipeNet.Stored - PipeNet.TotalConsumptionThisTick;
+		if (available <= 0f)
+		{
+			LowPowerMode = true;
+			return;
+		}
 
-        var roomCell = parent.Position + Props.oxygenCellOffset.RotatedBy(parent.Rotation);
-        // If disabled due to no more vacuum/exposed to vacuum, skip most other checks
-        if (LowPowerMode)
-        {
-            var r = roomCell.GetRoom(parent.Map);
-            if (r == null || r.ExposedToSpace || r.Vacuum <= 0)
-                return;
+		var roomCell = parent.Position + Props.oxygenCellOffset.RotatedBy(parent.Rotation);
+		// If disabled due to no more vacuum/exposed to vacuum, skip most other checks
+		if (LowPowerMode)
+		{
+			var r = roomCell.GetRoom(parent.Map);
+			if (r == null || r.ExposedToSpace || r.Vacuum <= 0)
+				return;
 
-            LowPowerMode = false;
-        }
+			LowPowerMode = false;
+		}
 
-        var room = roomCell.GetRoom(parent.Map);
-        if (room == null || room.ExposedToSpace)
-        {
-            LowPowerMode = true;
-            return;
-        }
+		var room = roomCell.GetRoom(parent.Map);
+		if (room == null || room.ExposedToSpace)
+		{
+			LowPowerMode = true;
+			return;
+		}
 
-        var vacuum = room.Vacuum;
-        if (vacuum <= 0)
-        {
-            LowPowerMode = true;
-            return;
-        }
+		var vacuum = room.Vacuum;
+		if (vacuum <= 0)
+		{
+			LowPowerMode = true;
+			return;
+		}
 
-        var maxConsumption = Props.consumptionPerTick * (60f * CompOxygenPusher.IntervalToPerSecond);
-        var consumption = maxConsumption;
-        // Don't draw too much
-        if (consumption > available)
-            consumption = available;
+		var maxConsumption = Props.consumptionPerTick * (60f * CompOxygenPusher.IntervalToPerSecond);
+		var consumption = maxConsumption;
+		// Don't draw too much
+		if (consumption > available)
+			consumption = available;
 
-        var change = 100f / room.CellCount * Props.airPerSecondPerHundredCells * CompOxygenPusher.IntervalToPerSecond * (consumption / maxConsumption);
-        var vacuumAfter = room.UnsanitizedVacuum - change;
-        // Scale the consumption with the actual amount of oxygen pushed
-        if (vacuumAfter < 0)
-            consumption *= (change + vacuumAfter) / change;
+		var change = 100f / room.CellCount * Props.airPerSecondPerHundredCells * CompOxygenPusher.IntervalToPerSecond * (consumption / maxConsumption);
+		var vacuumAfter = room.UnsanitizedVacuum - change;
+		// Scale the consumption with the actual amount of oxygen pushed
+		if (vacuumAfter < 0)
+		{
+			consumption *= (change + vacuumAfter) / change;
+			vacuumAfter = 0f;
+		}
 
-        room.Vacuum = vacuumAfter;
+		room.Vacuum = vacuumAfter;
 
-        PipeNet.ExtraConsumptionThisTick += consumption;
-    }
+		PipeNet.ExtraConsumptionThisTick += consumption;
+	}
 
     public override string CompInspectStringExtra()
     {

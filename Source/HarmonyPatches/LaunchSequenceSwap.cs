@@ -59,14 +59,14 @@ namespace VanillaGravshipExpanded
     [HarmonyPatch(typeof(GravshipUtility), "PreLaunchConfirmation")]
     public static class GravshipUtility_PreLaunchConfirmation_Patch
     {
-        public static void Prefix(Building_GravEngine engine, ref Action launchAction)
-        {
-            var lordJob = engine.Map.lordManager.lords.Select(x => x.LordJob).OfType<LordJob_Ritual>().FirstOrDefault(lordJob => lordJob.ritual.def.IsGravshipLaunch());
-            if (lordJob is not null && LordJob_Ritual_ExposeData_Patch.targetTile.TryGetValue(lordJob, out var tile))
-            {
-                launchAction = () => ExecuteGravshipLaunch(engine, tile);
-            }
-        }
+		public static void Prefix(Building_GravEngine engine, ref Action launchAction)
+		{
+			var lordJob = GravshipHelper.FindLaunchRitualJob(engine.Map, engine);
+			if (lordJob is not null && LordJob_Ritual_ExposeData_Patch.targetTile.TryGetValue(lordJob, out var tile))
+			{
+				launchAction = () => ExecuteGravshipLaunch(engine, tile);
+			}
+		}
 
         public static void ExecuteGravshipLaunch(Building_GravEngine engine, PlanetTile tile)
         {
@@ -171,11 +171,16 @@ namespace VanillaGravshipExpanded
     [HarmonyPatch(typeof(RitualBehaviorWorker_GravshipLaunch), "TryExecuteOn")]
     public static class RitualBehaviorWorker_GravshipLaunch_TryExecuteOn_Patch
     {
-        public static void Postfix(TargetInfo target, Pawn organizer, Precept_Ritual ritual, RitualObligation obligation, RitualRoleAssignments assignments, bool playerForced = false)
-        {
-            var lordJob = target.Map.lordManager.lords.Select(x => x.LordJob).OfType<LordJob_Ritual>().FirstOrDefault(lordJob => lordJob.ritual.def.IsGravshipLaunch());
-            LordJob_Ritual_ExposeData_Patch.targetTile[lordJob] = SettlementProximityGoodwillUtility_CheckConfirmSettle_Patch.targetTile;
-        }
+		public static void Postfix(TargetInfo target, Pawn organizer, Precept_Ritual ritual, RitualObligation obligation, RitualRoleAssignments assignments, bool playerForced = false)
+		{
+			var engine = target.Thing?.TryGetComp<CompPilotConsole>()?.engine;
+			if (engine == null)
+				return;
+			var lordJob = GravshipHelper.FindLaunchRitualJob(target.Map, engine);
+			if (lordJob == null)
+				return;
+			LordJob_Ritual_ExposeData_Patch.targetTile[lordJob] = SettlementProximityGoodwillUtility_CheckConfirmSettle_Patch.targetTile;
+		}
     }
 
     [HotSwappable]

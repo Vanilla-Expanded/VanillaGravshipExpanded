@@ -675,7 +675,6 @@
 			</shadowData>
 		</graphicData>
 		<uiIconPath>Things/Structures/GravshipFurniture/SealantGoop/SealantGoop_MenuIcon</uiIconPath>
-		<altitudeLayer>Building</altitudeLayer>
 		<passability>Impassable</passability>
 		<fillPercent>1.0</fillPercent>
 		<holdsRoof>true</holdsRoof>

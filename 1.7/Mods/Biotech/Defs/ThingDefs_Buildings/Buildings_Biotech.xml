@@ -270,6 +270,7 @@
                     <li>GeneBank</li>
                 </copyLinksFrom>
             </li>
+            <li Class="VEF.Genes.GeneBankExtension"/>
         </modExtensions>
     </ThingDef>
 

@@ -3,7 +3,7 @@
 	<Operation Class="PatchOperationReplace">
 		<xpath>Defs/ThingDef[defName="GravcorePowerCell"]/description</xpath>
 		<value>
-			<description>A power generator that passively draws a small amount of energy from gravitational waves passing through the gravship. Adjacent gravcore power cells will multiply their power output by 15% for each gravcore power cell.</description>
+			<description>A power generator that passively draws a small amount of energy from gravitational waves passing through the gravship. Adjacent gravcore power cells will increase their power output by 15% for each gravcore power cell.</description>
 		</value>
 	</Operation>
 	<Operation Class="PatchOperationReplace">

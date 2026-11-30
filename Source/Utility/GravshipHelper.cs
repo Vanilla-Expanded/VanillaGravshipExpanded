@@ -25,7 +25,7 @@ namespace VanillaGravshipExpanded
 
         public static readonly ThingDef[] GravEngineDefs;
 
-        static GravshipHelper() => GravEngineDefs = DefDatabase<ThingDef>.AllDefs.Where(x => x.thingClass.SameOrSubclassOf<Building_GravEngine>()).ToArray();
+		static GravshipHelper() => GravEngineDefs = DefDatabase<ThingDef>.AllDefs.Where(x => x.thingClass?.SameOrSubclassOf<Building_GravEngine>() is true).ToArray();
 
         public static void AddScaffoldQuad(LayerSubMesh subMesh, IntVec3 cell, float y)
         {
@@ -122,6 +122,27 @@ namespace VanillaGravshipExpanded
                    ritual == VGEDefOf.VGE_GravjumperLaunch ||
                    ritual == VGEDefOf.VGE_GravhulkLaunch;
         }
+
+		public static LordJob_Ritual FindLaunchRitualJob(Map map, Building_GravEngine engine)
+		{
+			foreach (var lord in map.lordManager.lords)
+			{
+				if (lord.LordJob is not LordJob_Ritual job)
+				{
+					continue;
+				}
+				if (job.selectedTarget.Thing?.TryGetComp<CompPilotConsole>()?.engine != engine)
+				{
+					continue;
+				}
+				if (job.ritual is not null && !job.ritual.def.IsGravshipLaunch())
+				{
+					continue;
+				}
+				return job;
+			}
+			return null;
+		}
 
         public static float LaunchBoonChanceFromQuality(float quality)
         {

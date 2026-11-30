@@ -65,12 +65,22 @@ public class CompScannerCluster : CompScanner
         InitializeComps();
     }
 
-    public override void PostExposeData()
-    {
-        base.PostExposeData();
-        if (Scribe.mode == LoadSaveMode.LoadingVars)
-            InitializeComps();
-    }
+	public override void PostExposeData()
+	{
+		base.PostExposeData();
+		if (Scribe.mode == LoadSaveMode.LoadingVars)
+			InitializeComps();
+		var activeModuleKey = activeModule?.ScannerModuleKey;
+		Scribe_Values.Look(ref activeModuleKey, "activeModule");
+		if (Scribe.mode == LoadSaveMode.LoadingVars && !activeModuleKey.NullOrEmpty())
+		{
+			var module = Components.FirstOrDefault(x => x.ScannerModuleKey == activeModuleKey);
+			if (module is not null)
+			{
+				activeModule = module;
+			}
+		}
+	}
 
     protected virtual void InitializeComps()
     {

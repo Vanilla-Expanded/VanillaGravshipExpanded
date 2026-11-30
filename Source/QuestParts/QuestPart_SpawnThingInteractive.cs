@@ -33,49 +33,55 @@ namespace VanillaGravshipExpanded
             }
         }
 
-        public override void Notify_QuestSignalReceived(Signal signal)
-        {
-            base.Notify_QuestSignalReceived(signal);
-            if (signal.tag != inSignal)
-            {
-                return;
-            }
+		public override void Notify_QuestSignalReceived(Signal signal)
+		{
+			base.Notify_QuestSignalReceived(signal);
+			if (signal.tag != inSignal)
+			{
+				return;
+			}
 
-            Map map = MapParent?.Map;
-            if (map == null)
-            {
-                return;
-            }
+			if (MapParent == null || MapParent.Destroyed)
+			{
+				mapParentOfPawn = null;
+				mapParent = quest.TryFindNewSuitableMapParentForRetarget();
+			}
 
-            TargetingParameters parms = new TargetingParameters
-            {
-                canTargetLocations = true,
-                validator = (TargetInfo target) => CanLandHere(target.Cell, map, VGEDefOf.VGE_StartingGravjumperDamaged)
-            };
-            Find.WindowStack.WindowOfType<MainTabWindow_Quests>()?.Close();
-            Find.Targeter.BeginTargeting(parms, delegate(LocalTargetInfo target)
-            {
-                IntVec3 spawnCell = target.Cell;
-                SpawnThingAt(spawnCell, map);
-            }, actionWhenFinished: delegate
-            {
-                if (spawned) return;
+			Map map = MapParent?.Map;
+			if (map == null)
+			{
+				return;
+			}
 
-                if (CellFinder.TryFindRandomCell(map, (IntVec3 c) => DropCellFinder.IsGoodDropSpot(c, map, allowFogged: false, canRoofPunch: false) && CanLandHere(c, map, VGEDefOf.VGE_StartingGravjumperDamaged), out IntVec3 spawnCell))
-                {
-                    SpawnThingAt(spawnCell, map);
-                }
-                else if (DropCellFinder.FindSafeLandingSpot(out spawnCell, factionForFindingSpot, map, 35, 15, 25, thing.def.size))
-                {
-                    SpawnThingAt(spawnCell, map);
-                }
-                else
-                {
-                    spawnCell = DropCellFinder.RandomDropSpot(map);
-                    SpawnThingAt(spawnCell, map);
-                }
-            });
-        }
+			TargetingParameters parms = new TargetingParameters
+			{
+				canTargetLocations = true,
+				validator = (TargetInfo target) => CanLandHere(target.Cell, map, VGEDefOf.VGE_StartingGravjumperDamaged)
+			};
+			Find.WindowStack.WindowOfType<MainTabWindow_Quests>()?.Close();
+			Find.Targeter.BeginTargeting(parms, delegate(LocalTargetInfo target)
+			{
+				IntVec3 spawnCell = target.Cell;
+				SpawnThingAt(spawnCell, map);
+			}, actionWhenFinished: delegate
+			{
+				if (spawned) return;
+
+				if (CellFinder.TryFindRandomCell(map, (IntVec3 c) => DropCellFinder.IsGoodDropSpot(c, map, allowFogged: false, canRoofPunch: false) && CanLandHere(c, map, VGEDefOf.VGE_StartingGravjumperDamaged), out IntVec3 spawnCell))
+				{
+					SpawnThingAt(spawnCell, map);
+				}
+				else if (DropCellFinder.FindSafeLandingSpot(out spawnCell, factionForFindingSpot, map, 35, 15, 25, thing.def.size))
+				{
+					SpawnThingAt(spawnCell, map);
+				}
+				else
+				{
+					spawnCell = DropCellFinder.RandomDropSpot(map);
+					SpawnThingAt(spawnCell, map);
+				}
+			});
+		}
 
         private void SpawnThingAt(IntVec3 spawnCell, Map map)
         {

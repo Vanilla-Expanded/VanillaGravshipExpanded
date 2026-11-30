@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
@@ -35,26 +34,34 @@ namespace VanillaGravshipExpanded
                 Log.Error("[VGE] EqualizeTemperaturesThroughBuilding transpiler: expected at least 1 set_Temperature replacement.");
         }
 
-        private static void SetTemperatureIfNotProtected(Room room, float newTemp)
-        {
-            if (room == null || room.UsesOutdoorTemperature)
-            {
-                room.Temperature = newTemp;
-                return;
-            }
+		private static void SetTemperatureIfNotProtected(Room room, float newTemp)
+		{
+			if (room == null || room.UsesOutdoorTemperature)
+			{
+				room.Temperature = newTemp;
+				return;
+			}
 
-            var map = room.Map;
-            if (map == null || !map.Biome.inVacuum || !map.gameConditionManager.ConditionIsActive(VGEDefOf.VGE_SpaceSolarFlare))
-            {
-                room.Temperature = newTemp;
-                return;
-            }
+			var map = room.Map;
+			if (map == null || !map.Biome.inVacuum || !map.gameConditionManager.ConditionIsActive(VGEDefOf.VGE_SpaceSolarFlare))
+			{
+				room.Temperature = newTemp;
+				return;
+			}
 
-            var hasOutdoorRoom = GenTemperature.beqRooms.Any(r => r.UsesOutdoorTemperature);
-            if (!hasOutdoorRoom || !GravheatUtility.IsRoomProtectedByGravheatAbsorber(room))
-            {
-                room.Temperature = newTemp;
-            }
-        }
+			var hasOutdoorRoom = false;
+			foreach (var beqRoom in GenTemperature.beqRooms)
+			{
+				if (beqRoom.UsesOutdoorTemperature)
+				{
+					hasOutdoorRoom = true;
+					break;
+				}
+			}
+			if (!hasOutdoorRoom || !GravheatUtility.IsRoomProtectedByGravheatAbsorber(room))
+			{
+				room.Temperature = newTemp;
+			}
+		}
     }
 }

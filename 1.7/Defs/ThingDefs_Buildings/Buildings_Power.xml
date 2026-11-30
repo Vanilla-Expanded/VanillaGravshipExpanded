@@ -3,7 +3,7 @@
 	<ThingDef ParentName="GravshipComponentBase">
 		<defName>VGE_GravcorePowerCoil</defName>
 		<label>gravcore power coil</label>
-		<description>A massive gravtech reactor that channels and amplifies gravitational wave energy into immense electrical output. Its reinforced coils can handle extreme flux, making it one of the most potent power sources available for gravships. Adjacent gravcore power cells will multiply the power output by 15% for each gravcore power cell.</description>
+		<description>A massive gravtech reactor that channels and amplifies gravitational wave energy into immense electrical output. Its reinforced coils can handle extreme flux, making it one of the most potent power sources available for gravships. Adjacent gravcore power cells will increase the power output by 15% for each gravcore power cell.</description>
 		<graphicData>
 			<graphicClass>Graphic_Single</graphicClass>
 			<texPath>Things/Structures/Power/GravcorePowerCoil</texPath>

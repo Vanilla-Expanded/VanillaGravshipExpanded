@@ -55,6 +55,7 @@ namespace VanillaGravshipExpanded
         public virtual bool CanFire => !permanentlyDisabled && (linkedTerminal?.MannedByPlayer ?? false);
 
         public virtual bool CanAutoAttack => false;
+
         public Pawn ManningPawn => linkedTerminal?.ManningPawn;
 
         public virtual float GravshipTargeting => linkedTerminal?.GravshipTargeting ?? 0f;
