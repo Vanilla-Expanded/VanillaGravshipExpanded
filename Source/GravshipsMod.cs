@@ -1,8 +1,5 @@
 using HarmonyLib;
-using RimWorld;
-using System.Collections.Generic;
-using System.Linq;
-using LudeonTK;
+using System.Reflection;
 using UnityEngine;
 using Verse;
 
@@ -16,9 +13,9 @@ public class GravshipsMod : Mod
     public GravshipsMod(ModContentPack content) : base(content)
     {
         var harmony = new Harmony("vanillaexpanded.gravship");
-        harmony.PatchAllUncategorized();
+        harmony.PatchAllUncategorized(Assembly.GetExecutingAssembly());
         // Some patches may need to be loaded later to avoid initializing resources on main thread.
-        LongEventHandler.ExecuteWhenFinished(() => harmony.PatchCategory(HarmonyLatePatchCategory));
+        LongEventHandler.ExecuteWhenFinished(() => harmony.PatchCategory(Assembly.GetExecutingAssembly(), HarmonyLatePatchCategory));
         settings = GetSettings<GravshipsMod_Settings>();
     }
 
