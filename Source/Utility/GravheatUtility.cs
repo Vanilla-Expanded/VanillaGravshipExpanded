@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using VEF.CacheClearing;
 using Verse;
 
 namespace VanillaGravshipExpanded
@@ -9,6 +10,8 @@ namespace VanillaGravshipExpanded
     {
 		private static readonly Dictionary<Room, bool> protectedByAbsorberCache = [];
 		private static int protectedByAbsorberCacheTick = -1;
+
+		static GravheatUtility() => ClearCaches.clearCacheTypes.Add(typeof(GravheatUtility));
 
 		public static bool IsRoomProtectedByGravheatAbsorber(Room room)
 		{
