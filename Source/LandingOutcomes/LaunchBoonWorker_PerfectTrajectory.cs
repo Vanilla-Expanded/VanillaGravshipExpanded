@@ -28,7 +28,9 @@ namespace VanillaGravshipExpanded
 
             foreach (var entry in spentFuelData.fuelData)
             {
-                entry.Key.TryGetComp<CompRefuelable>()?.Refuel(entry.Value * 0.25f);
+                var refuelable = entry.Key.TryGetComp<CompRefuelable>();
+                // Refuel multiplies the amount by the difficulty multiplier, but the spent amount is the actual fuel
+                refuelable?.Refuel(entry.Value * 0.25f / refuelable.Props.FuelMultiplierCurrentDifficulty);
             }
 
             GravshipFuelProviderUtility.RefundFuelForAllProviders(gravship.engine, 0.25f, spentFuelData);

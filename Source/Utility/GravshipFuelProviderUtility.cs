@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using RimWorld;
 using UnityEngine;
+using VEF.CacheClearing;
 using Verse;
 
 namespace VanillaGravshipExpanded;
@@ -15,6 +16,17 @@ public static class GravshipFuelProviderUtility
     private static readonly GravshipFuelConsumptionReportCache CachedFuelConsumptionReport = new();
     private static readonly GravshipFuelTabEntryCache CachedFuelTabEntry = new();
 
+    static GravshipFuelProviderUtility()
+    {
+        ClearCaches.OnClearCache += static _ =>
+        {
+            CachedFuelConsumptionReport.Clear();
+            CachedFuelTabEntry.Clear();
+            TmpThrustersList.Clear();
+            TmpProvidersList.Clear();
+        };
+    }
+
     public static void ConsumeFuelRatioForAllProviders(Building_GravEngine engine, float ratio, FuelSpentData fuelSpentData = null)
     {
         ForEachActiveProvider(engine, ConsumeFuel);
@@ -22,7 +34,7 @@ public static class GravshipFuelProviderUtility
         void ConsumeFuel(IGravshipFuelProvider provider, Building_GravEngine gravEngine, List<CompGravshipThruster> thrusters, List<IGravshipFuelProvider> otherProviders)
         {
             var consumptionList = provider.ConsumeFuelRatio(gravEngine, ratio, thrusters, otherProviders, true);
-            if (fuelSpentData?.fuelData != null)
+            if (consumptionList != null && fuelSpentData?.fuelData != null)
             {
                 foreach (var (p, amount) in consumptionList.fuelData)
                 {
@@ -38,7 +50,8 @@ public static class GravshipFuelProviderUtility
         if (fuelSpentData == null || fuelSpentData.fuelData.NullOrEmpty())
             return;
 
-        ForEachActiveProvider(engine, RefundFuel);
+        // Include inactive providers, as spending fuel can make them inactive (for example, electric thrusters that require full charge)
+        ForEachActiveProvider(engine, RefundFuel, includeProviderActiveCheck: false);
 
         void RefundFuel(IGravshipFuelProvider provider, Building_GravEngine gravEngine, List<CompGravshipThruster> thrusters, List<IGravshipFuelProvider> otherProviders)
         {
@@ -129,7 +142,7 @@ public static class GravshipFuelProviderUtility
         void HandleRefuelables(CompRefuelable refuelable, CompGravshipFacility facility)
         {
             if (facility.CanBeActive)
-                otherFuel += refuelable.Fuel;
+                otherFuel += refuelable.Fuel * fuelCostRatio;
         }
     }
 
@@ -195,7 +208,7 @@ public static class GravshipFuelProviderUtility
                 if (comp is CompGravshipThruster thruster && comp.CanBeActive)
                     TmpThrustersList.Add(thruster);
                 // We don't change vanilla handling of CompRefuelable
-                if (comp.Props.providesFuel && (!includeCompActiveCheck || comp.CanBeActive) && !comp.parent.HasComp<CompRefuelable>())
+                if (comp.Props.providesFuel && (!includeCompActiveCheck || comp.CanBeActive))
                 {
                     var refuelable = comp.parent.GetComp<CompRefuelable>();
 
@@ -264,6 +277,12 @@ public static class GravshipFuelProviderUtility
             cachedExtraTextAtMaxEntries = extraTextAtMaxEntries;
             cachedValue = value;
         }
+
+        internal void Clear()
+        {
+            cachedEngine = null;
+            cachedValue = null;
+        }
     }
 
     private sealed class GravshipFuelTabEntryCache
@@ -291,6 +310,12 @@ public static class GravshipFuelProviderUtility
             cachedEngine = engine;
             links = engine.AffectedByFacilities.LinkedFacilitiesListForReading.Count;
             cachedValue = entries;
+        }
+
+        internal void Clear()
+        {
+            cachedEngine = null;
+            cachedValue = null;
         }
     }
 }

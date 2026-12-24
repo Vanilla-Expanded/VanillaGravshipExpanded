@@ -179,7 +179,8 @@ public class CompPipeNetGravshipFuelProvider : CompGravshipFacility, IGravshipFu
 
         range = Mathf.Min(range, GetMaxRangeForThrusters(activeThrusters));
         var toConsume = range * fuelConsumedRatio * extension.resourceToRangeRatio;
-        var toConsumeRatio = toConsume / totalFuel;
+        // Avoid 0/0 if all the tanks are empty, as it would store NaN in them
+        var toConsumeRatio = totalFuel > 0f ? toConsume / totalFuel : 0f;
 
         var amount = storage.AmountStored * toConsumeRatio;
         if (consumeFuel)

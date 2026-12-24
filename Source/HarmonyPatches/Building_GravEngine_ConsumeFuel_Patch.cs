@@ -12,9 +12,19 @@ namespace VanillaGravshipExpanded;
 [HarmonyPatch(typeof(Building_GravEngine), nameof(Building_GravEngine.ConsumeFuel))]
 public static class Building_GravEngine_ConsumeFuel_Patch
 {
-    private static void Prefix(Building_GravEngine __instance, ref float __state) => __state = __instance.TotalFuel;
+    private static void Prefix(Building_GravEngine __instance, out (float totalFuel, Dictionary<CompRefuelable, float> refuelables) __state)
+    {
+        __state = (__instance.TotalFuel, []);
 
-    private static void Postfix(Building_GravEngine __instance, PlanetTile tile, float __state)
+        // Vanilla consumes fuel from refuelables on its own, so remember how much they had to know how much was spent
+        foreach (var comp in __instance.GravshipComponents)
+        {
+            if (comp.Props.providesFuel && comp.parent.GetComp<CompRefuelable>() is { } refuelable)
+                __state.refuelables[refuelable] = refuelable.Fuel;
+        }
+    }
+
+    private static void Postfix(Building_GravEngine __instance, PlanetTile tile, (float totalFuel, Dictionary<CompRefuelable, float> refuelables) __state)
     {
         // Grab cached values
         if (!GravshipUtility.TryGetPathFuelCost(__instance.Map.Tile, tile, out var cost, out _))
@@ -25,11 +35,18 @@ public static class Building_GravEngine_ConsumeFuel_Patch
         var extendedInfo = __instance.launchInfo.ExtendedInfo(true);
         // Divide cost by total fuel (cached before vanilla code started lowering it) to get a ratio of fuel we'll need to set each fuel tank to
         extendedInfo.lastCost = cost;
-        var ratio = cost / __state;
+        var ratio = __state.totalFuel > 0f ? cost / __state.totalFuel : 0f;
 
         // Create the fuel spent data directly
         extendedInfo.fuelSpentPerTank ??= new FuelSpentData();
         GravshipFuelProviderUtility.ConsumeFuelRatioForAllProviders(__instance, ratio, extendedInfo.fuelSpentPerTank);
+
+        foreach (var (refuelable, previousFuel) in __state.refuelables)
+        {
+            var spent = previousFuel - refuelable.Fuel;
+            if (spent > 0f && !refuelable.parent.Destroyed)
+                extendedInfo.fuelSpentPerTank.fuelData[refuelable.parent] = spent;
+        }
 
         var heatManager = __instance.GetComp<CompHeatManager>();
         heatManager.AddHeat(heatManager.HeatGeneratedFromFuel(cost));

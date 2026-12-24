@@ -68,7 +68,7 @@ public interface IGravshipFuelProvider
     /// <param name="activeThrusters">List of thrusters linked to this gravship.</param>
     /// <param name="otherProviders">All the other providers that are currently active (excluding this one), or null. A single provider is allowed to handle other, related providers, to avoid recalculating the same shared data for every single provider. Removing other providers from the list prevents them from calling this method themselves.</param>
     /// <param name="consumeFuel">True if the fuel should be consumed, false if the report should be generated without spending any fuel.</param>
-    /// <returns>Actual amount of fuel consumed (not ratio) per provider.</returns>
+    /// <returns>Actual amount of fuel consumed (not ratio) per provider, or null if no fuel was consumed.</returns>
     public FuelUsageData ConsumeFuelRatio(Building_GravEngine engine, float fuelConsumedRatio, List<CompGravshipThruster> activeThrusters, List<IGravshipFuelProvider> otherProviders, bool consumeFuel);
 
     /// <summary>
