@@ -57,13 +57,12 @@ namespace VanillaGravshipExpanded
 
             LongEventHandler.ExecuteWhenFinished(UpdateRequiresMaintenance);
         }
-        public override void PostDestroy(DestroyMode mode, Map previousMap)
+
+        public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            if (parent.Map != null)
-            {
-                MaintenanceAndDeterioration_MapComponent.GetCompFast(parent.Map)?.RemoveMaintainableFromMap(this.parent);
-            }
-            base.PostDestroy(mode, previousMap);
+            base.PostDeSpawn(map, mode);
+            // Handles destroying, uninstalling, and leaving on a gravship. The parent's map is already null here.
+            MaintenanceAndDeterioration_MapComponent.GetCompFast(map)?.RemoveMaintainableFromMap(this.parent);
         }
 
         public override void CompTickInterval(int delta)

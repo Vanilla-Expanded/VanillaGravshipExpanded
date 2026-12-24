@@ -757,6 +757,9 @@
 			</li>
 			<li Class="CompProperties_Flickable"/>
 		</comps>
+		<placeWorkers>
+			<li>PlaceWorker_ShowFacilitiesConnections</li>
+		</placeWorkers>
 		<terrainAffordanceNeeded>Substructure</terrainAffordanceNeeded>
 		<designationCategory>VGE_Fuel</designationCategory>
 		<staticSunShadowHeight>0.2</staticSunShadowHeight>
@@ -817,6 +820,9 @@
 			</li>
 			<li Class="CompProperties_Breakdownable"/>
 		</comps>
+		<placeWorkers>
+			<li>PlaceWorker_ShowFacilitiesConnections</li>
+		</placeWorkers>
 		<terrainAffordanceNeeded>Substructure</terrainAffordanceNeeded>
 		<staticSunShadowHeight>0.2</staticSunShadowHeight>
 		<constructEffect>ConstructMetal</constructEffect>

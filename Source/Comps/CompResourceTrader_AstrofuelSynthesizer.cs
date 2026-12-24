@@ -11,12 +11,9 @@ public class CompResourceTrader_AstrofuelSynthesizer : CompResourceTrader
     {
         if (astropurifier == facility)
             return;
-        // Update display stats
-        if (astropurifier == null)
-            PipeNet.producersDirty = true;
 
         astropurifier = facility;
-        BaseConsumption = Props.consumptionPerTick / 2f;
+        UpdateBaseConsumption();
     }
 
     public void Notify_LinkRemoved(CompFacility_Astropurifier facility)
@@ -24,14 +21,23 @@ public class CompResourceTrader_AstrofuelSynthesizer : CompResourceTrader
         if (astropurifier != facility)
             return;
 
-        PipeNet.producersDirty = true;
         astropurifier = null;
-        BaseConsumption = Props.consumptionPerTick;
+        UpdateBaseConsumption();
+    }
+
+    public void UpdateBaseConsumption()
+    {
+        BaseConsumption = astropurifier is { CanBeActive: true } ? Props.consumptionPerTick / 2f : Props.consumptionPerTick;
+
+        // Update display stats
+        // The net is null if the synthesizer is despawning, as it's unregistered from the net before its facilities are unlinked.
+        // No need to dirty anything then, since registering to a net again will dirty its producers.
+        PipeNet?.producersDirty = true;
     }
 
     protected override void HandleRefuelableTicking(float baseFuelConsumptionRate)
     {
-        if (astropurifier != null)
+        if (astropurifier is { CanBeActive: true })
             baseFuelConsumptionRate /= 4f;
 
         base.HandleRefuelableTicking(baseFuelConsumptionRate);

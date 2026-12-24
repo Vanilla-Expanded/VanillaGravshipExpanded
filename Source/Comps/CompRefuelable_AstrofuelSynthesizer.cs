@@ -14,7 +14,7 @@ public class CompRefuelable_AstrofuelSynthesizer : CompRefuelable
         try
         {
             // Update consumption like for ticking.
-            if (synthesizer.astropurifier != null)
+            if (synthesizer.astropurifier is { CanBeActive: true })
                 Props.fuelConsumptionRate /= 4f;
             // If resource is off, disable refuelable drain display
             if (!synthesizer.ResourceOn || synthesizer.LowPowerModeOn || synthesizer.PipeNet.AvailableCapacityLastTick <= 0f)
