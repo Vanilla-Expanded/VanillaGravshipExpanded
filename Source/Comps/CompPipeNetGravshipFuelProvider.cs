@@ -51,7 +51,7 @@ public class CompPipeNetGravshipFuelProvider : CompGravshipFacility, IGravshipFu
 
     public float CurrentFuel(Building_GravEngine engine) => storage.AmountStored;
 
-    public float MaxFuel(Building_GravEngine engine) => storage.Props.storageCapacity;
+    public float MaxFuel(Building_GravEngine engine) => storage.StorageCapacity;
 
     public float CurrentRangeProvidedByFuel(Building_GravEngine engine, List<CompGravshipThruster> activeThrusters, List<IGravshipFuelProvider> otherProviders)
     {
@@ -89,21 +89,21 @@ public class CompPipeNetGravshipFuelProvider : CompGravshipFacility, IGravshipFu
         {
             // If specified, use the generic ratio
             if (Props.genericResourceToRangeRatio > 0)
-                return storage.Props.storageCapacity / Props.genericResourceToRangeRatio;
+                return storage.StorageCapacity / Props.genericResourceToRangeRatio;
             // If not specified, use the extension's ratio
             if (extension != null)
-                return storage.Props.storageCapacity / extension.resourceToRangeRatio;
+                return storage.StorageCapacity / extension.resourceToRangeRatio;
             // If extension is null, use the default chemfuel ratio of 10
-            return storage.Props.storageCapacity / 10f;
+            return storage.StorageCapacity / 10f;
         }
 
-        var maxRange = storage.Props.storageCapacity;
+        var maxRange = storage.StorageCapacity;
         otherProviders?.RemoveAll(x =>
         {
             if (x is not CompPipeNetGravshipFuelProvider other || Props.pipeNet != other.Props.pipeNet)
                 return false;
 
-            maxRange += other.storage.Props.storageCapacity;
+            maxRange += other.storage.StorageCapacity;
             return true;
         });
 

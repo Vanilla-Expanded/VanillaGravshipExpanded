@@ -145,7 +145,7 @@ public static class ScenPart_PlayerPawnsArriveMethod_DoGravship_Patch
         var storages = spawned
             .OfType<ThingWithComps>()
             .SelectMany(t => t.GetComps<CompResourceStorage>())
-            .Where(c => c.Props.pipeNet == pipeNet && c.Props.storageCapacity - c.AmountStored > 0f)
+            .Where(c => c.Props.pipeNet == pipeNet && c.StorageCapacity - c.AmountStored > 0f)
             .ToList();
         var remaining = amount;
         while (remaining > 0f && storages.Count > 0)
@@ -154,7 +154,7 @@ public static class ScenPart_PlayerPawnsArriveMethod_DoGravship_Patch
             var capped = false;
             for (var i = storages.Count - 1; i >= 0; i--)
             {
-                var free = storages[i].Props.storageCapacity - storages[i].AmountStored;
+                var free = storages[i].StorageCapacity - storages[i].AmountStored;
                 if (free <= share)
                 {
                     storages[i].AddResource(free);
